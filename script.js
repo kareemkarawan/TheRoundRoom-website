@@ -2151,3 +2151,45 @@ document.addEventListener('DOMContentLoaded', function () {
         setInterval(rotateEditorial, 8000);
     }
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const gallery = document.querySelector('.christmas-feature__gallery');
+    if (!gallery) return;
+
+    const slides = Array.from(gallery.querySelectorAll('.christmas-feature__slide'));
+    const dots = Array.from(document.querySelectorAll('.christmas-feature__gallery-dot'));
+    if (slides.length !== dots.length || slides.length < 2) return;
+
+    const setActiveDot = (activeIndex) => {
+        dots.forEach((dot, index) => {
+            dot.setAttribute('aria-pressed', String(index === activeIndex));
+        });
+    };
+
+    let scrollFrame = 0;
+    gallery.addEventListener('scroll', () => {
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
+        scrollFrame = requestAnimationFrame(() => {
+            const galleryLeft = gallery.getBoundingClientRect().left;
+            const activeIndex = slides.reduce((closestIndex, slide, index) => {
+                const distance = Math.abs(slide.getBoundingClientRect().left - galleryLeft);
+                const closestDistance = Math.abs(
+                    slides[closestIndex].getBoundingClientRect().left - galleryLeft
+                );
+                return distance < closestDistance ? index : closestIndex;
+            }, 0);
+            setActiveDot(activeIndex);
+            scrollFrame = 0;
+        });
+    }, { passive: true });
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            setActiveDot(index);
+            gallery.scrollTo({
+                left: index * gallery.clientWidth,
+                behavior: 'smooth'
+            });
+        });
+    });
+});

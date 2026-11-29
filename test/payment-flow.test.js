@@ -76,13 +76,21 @@ function createDatabase({ menuItems: suppliedMenuItems, comboSettings } = {}) {
     };
 }
 
-test("creates an order, verifies payment, and persists the paid confirmation", async () => {
+test("creates and pays for a Christmas Box using server-side menu pricing", async () => {
     const envKeys = ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"];
     const originalEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
     const originalLoad = Module._load;
     const originalFetch = global.fetch;
     const ordersPath = require.resolve("../netlify/functions/orders");
-    const database = createDatabase();
+    const database = createDatabase({
+        menuItems: [{
+            id: "christmas-box",
+            name: "Christmas Box",
+            category: "christmas_box",
+            price: 1200,
+            isAvailable: true,
+        }],
+    });
     let razorpayRequest;
 
     process.env.RAZORPAY_KEY_ID = "test-razorpay-key-id";
@@ -119,7 +127,7 @@ test("creates an order, verifies payment, and persists the paid confirmation", a
             httpMethod: "POST",
             body: JSON.stringify({
                 customer: { name: "Test Customer", email: "customer@example.test" },
-                items: [{ menuItemId: "test-bagel", qty: 1 }],
+                items: [{ menuItemId: "christmas-box", qty: 1 }],
                 orderType: "collection",
             }),
         });
@@ -127,13 +135,17 @@ test("creates an order, verifies payment, and persists the paid confirmation", a
 
         assert.equal(createResponse.statusCode, 201);
         assert.equal(created.success, true);
-        assert.equal(razorpayRequest.amount, 10000);
+        assert.equal(razorpayRequest.amount, 120000);
         assert.equal(razorpayRequest.currency, "INR");
         assert.equal(database.orders.length, 1);
 
         const pendingOrder = database.orders[0];
         assert.equal(pendingOrder.orderNumber, created.orderNumber);
         assert.equal(pendingOrder.status, "PAYMENT_PENDING");
+        assert.equal(pendingOrder.items[0].menuItemId, "christmas-box");
+        assert.equal(pendingOrder.items[0].name, "Christmas Box");
+        assert.equal(pendingOrder.items[0].price, 1200);
+        assert.equal(pendingOrder.items[0].lineTotal, 1200);
         assert.equal(pendingOrder.payment.providerOrderId, "order_test123");
         assert.equal(pendingOrder.payment.amount, created.amount);
         assert.equal(pendingOrder.payment.status, "CREATED");
@@ -168,7 +180,7 @@ test("creates an order, verifies payment, and persists the paid confirmation", a
         assert.equal(savedOrder.payment.status, "PAID");
         assert.equal(savedOrder.payment.providerPaymentId, paymentId);
         assert.equal(savedOrder.payment.method, "Online");
-        assert.equal(savedOrder.payment.amount, 10000);
+        assert.equal(savedOrder.payment.amount, 120000);
         assert.equal(savedOrder.payment.currency, "INR");
         assert.ok(savedOrder.payment.paidAt instanceof Date);
         assert.equal(savedOrder.events[1].type, "PAYMENT_VERIFIED");

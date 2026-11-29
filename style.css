@@ -810,6 +810,7 @@ footer {
 }
 
 @media (min-width: 971px) {
+
 	.carousel-slide--everything.active img,
 	.carousel-slide--sesame.active img,
 	.carousel-slide--poppy.active img {
@@ -1294,6 +1295,11 @@ footer {
 	object-fit: cover;
 }
 
+#christmasBoxMenu .menu-item img {
+	aspect-ratio: 1 / 1;
+	height: auto;
+}
+
 @media (max-width: 600px) {
 	.category-grid {
 		grid-template-columns: 1fr;
@@ -1341,6 +1347,291 @@ footer {
 	max-height: 360px;
 	object-fit: cover;
 	border-radius: 10px;
+}
+
+.christmas-feature {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	width: 100%;
+	max-width: 900px;
+	margin: 1.25rem auto 0;
+	padding: clamp(1.25rem, 3.5vw, 2.75rem);
+	box-sizing: border-box;
+	background: var(--rr-text);
+	color: var(--rr-bg);
+	text-align: left;
+	border: 1px solid color-mix(in srgb, var(--rr-bg) 16%, transparent);
+}
+
+.christmas-feature__copy {
+	min-width: 0;
+}
+
+.christmas-feature__eyebrow {
+	display: inline-block;
+	margin: 0 0 0.45rem;
+	padding: 0.35rem 0.6rem;
+	background: var(--rr-bg);
+	color: var(--rr-text);
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+}
+
+.christmas-feature__title {
+	margin: 0 0 0.65rem;
+	font-family: 'Satoshi', sans-serif;
+	font-size: clamp(2.25rem, 5vw, 4.25rem);
+	font-weight: 600;
+	line-height: 0.98;
+}
+
+.christmas-feature__intro {
+	max-width: 680px;
+	margin: 0 0 0.65rem;
+	font-size: 1rem;
+	line-height: 1.55;
+}
+
+.christmas-feature__hero-image,
+.christmas-feature__detail-image {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	margin: 0 auto;
+	object-fit: cover;
+	border: 0;
+}
+
+.christmas-feature__subtitle {
+	margin: 0.75rem 0 0.5rem;
+	font-family: 'Satoshi', sans-serif;
+	font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+	font-weight: 600;
+	line-height: 1.1;
+}
+
+.christmas-feature__contents {
+	margin-top: 0.75rem;
+	padding: 0.85rem 0;
+	border-top: 1px solid color-mix(in srgb, var(--rr-bg) 24%, transparent);
+	border-bottom: 1px solid color-mix(in srgb, var(--rr-bg) 24%, transparent);
+}
+
+.christmas-feature__contents-label {
+	margin: 0 0 0.65rem;
+	color: color-mix(in srgb, var(--rr-bg) 72%, var(--rr-text));
+	font-size: 0.62rem;
+	font-weight: 700;
+	letter-spacing: 0.09em;
+}
+
+.christmas-feature__contents ul {
+	display: grid;
+	gap: 0.55rem;
+	margin: 0;
+	padding-left: 1.2rem;
+	font-size: 0.98rem;
+	line-height: 1.45;
+}
+
+.christmas-feature__contents li::marker {
+	color: color-mix(in srgb, var(--rr-bg) 72%, var(--rr-text));
+}
+
+.christmas-feature__placeholder-note {
+	margin: 0.65rem 0 0;
+	color: color-mix(in srgb, var(--rr-bg) 72%, var(--rr-text));
+	font-size: 0.75rem;
+	line-height: 1.4;
+}
+
+.christmas-feature__gallery {
+	display: flex;
+	gap: 0;
+	min-width: 0;
+	overflow-x: auto;
+	padding: 0 0 0.75rem;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.christmas-feature__gallery::-webkit-scrollbar {
+	display: none;
+}
+
+.christmas-feature__slide {
+	flex: 0 0 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	background: var(--rr-bg);
+	color: var(--rr-text);
+	scroll-snap-align: start;
+}
+
+.christmas-feature__slide img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+	border: 0;
+}
+
+.christmas-feature__slide:nth-child(2) img {
+	object-position: 50% 25%;
+}
+
+.christmas-feature__slide figcaption {
+	padding: 0.75rem 0.75rem 0.9rem;
+	font-size: 0.85rem;
+	letter-spacing: 0.02em;
+	text-align: center;
+}
+
+.christmas-feature__gallery-dots {
+	display: flex;
+	justify-content: center;
+	gap: 0.35rem;
+	margin: -0.45rem 0 0;
+}
+
+.christmas-feature__gallery-dot {
+	display: grid;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	place-items: center;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+}
+
+.christmas-feature__gallery-dot::before {
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--rr-bg) 24%, var(--rr-text));
+	content: "";
+	transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.christmas-feature__gallery-dot[aria-pressed="true"]::before {
+	background: var(--rr-bg);
+	transform: scale(1.2);
+}
+
+@media (min-width: 701px) {
+	.christmas-feature {
+		display: grid;
+		grid-template-areas: "story gallery";
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+		gap: clamp(1.25rem, 3vw, 2rem);
+		max-width: 1160px;
+		margin-top: 1rem;
+		align-items: start;
+	}
+
+	.christmas-feature__story {
+		display: flex;
+		grid-area: story;
+		min-width: 0;
+		flex-direction: column;
+		gap: clamp(1.25rem, 3vw, 2rem);
+	}
+
+	.christmas-feature__copy {
+		min-width: 0;
+	}
+
+	.christmas-feature__hero-image {
+		display: none;
+	}
+
+	.christmas-feature__details {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 1rem;
+		align-items: stretch;
+	}
+
+	.christmas-feature__subtitle {
+		grid-column: 1 / -1;
+		margin: 0 0 0.75rem;
+	}
+
+	.christmas-feature__detail-image {
+		grid-column: 1;
+		margin: 0;
+	}
+
+	.christmas-feature__contents {
+		grid-column: 2;
+		display: flex;
+		min-width: 0;
+		box-sizing: border-box;
+		flex-direction: column;
+		justify-content: center;
+		margin-top: 0;
+		padding: 0.65rem 0.75rem;
+	}
+
+	.christmas-feature__contents ul {
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		line-height: 1.35;
+	}
+
+	.christmas-feature__gallery-column {
+		grid-area: gallery;
+		min-width: 0;
+		width: 100%;
+		max-width: none;
+		align-self: center;
+		justify-self: stretch;
+	}
+
+	.christmas-feature__gallery-dots {
+		margin-top: 0.35rem;
+	}
+}
+
+@media (max-width: 700px) {
+	.christmas-feature {
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+		padding: 1.15rem;
+	}
+
+	.christmas-feature__subtitle {
+		margin-bottom: 1.25rem;
+	}
+
+	.christmas-feature__title {
+		font-size: 2.55rem;
+	}
+
+	.christmas-feature__story {
+		display: contents;
+	}
+
+	.christmas-feature__copy {
+		order: 1;
+	}
+
+	.christmas-feature__hero-image {
+		order: 2;
+	}
+
+	.christmas-feature__details {
+		order: 3;
+	}
+
+	.christmas-feature__gallery-column {
+		order: 4;
+	}
+
 }
 
 .carbies-collab {
@@ -1404,7 +1695,7 @@ footer {
 	font-size: 1.08rem;
 }
 
-.carbies-collab__item div > p:last-child {
+.carbies-collab__item div>p:last-child {
 	margin: 0;
 	font-size: 0.88rem;
 	line-height: 1.45;
@@ -1492,7 +1783,7 @@ footer {
 	font-size: 1.25rem;
 }
 
-.carbies-collab__product > p:not(.carbies-collab__product-label) {
+.carbies-collab__product>p:not(.carbies-collab__product-label) {
 	margin: 0 auto 0.75rem;
 	max-width: 20rem;
 	font-size: 0.88rem;

@@ -725,7 +725,8 @@ function renderMenuItems(items, MenuItemClass, grid) {
     'bagels': 'bagelMenu',
     'schmears': 'schmearMenu',
     'desserts': 'dessertMenu',
-    'carbies': 'carbiesSchmearMenu'
+    'carbies': 'carbiesSchmearMenu',
+    'christmas_box': 'christmasBoxMenu'
   };
 
   items
@@ -1114,6 +1115,13 @@ function applyOrderTypeVisibility() {
   const schmearMenu = document.getElementById('schmearMenu');
   const dessertMenu = document.getElementById('dessertMenu');
   const boxSection = document.getElementById('boxSection');
+  const christmasBoxSection = document.getElementById('christmasBoxSection');
+  const christmasBoxMenu = document.getElementById('christmasBoxMenu');
+  const hasChristmasBox = !!christmasBoxMenu?.querySelector('.menu-item');
+
+  if (christmasBoxSection) {
+    christmasBoxSection.style.display = !isPopupMode && hasChristmasBox ? '' : 'none';
+  }
 
   // Find the small-menu-title parents for hiding the titles too
   const smallTitles = document.querySelectorAll('.small-menu-title');

@@ -60,9 +60,17 @@ test("withNoStore does not swallow handler errors", async () => {
 });
 
 test("combined menu endpoint disables browser and CDN caching", async () => {
+    const christmasBox = {
+        id: "christmas-box",
+        name: "Christmas Box",
+        category: "christmas_box",
+        price: 1200,
+        imageUrl: "webpimages/christmas-box.webp",
+        isAvailable: true,
+    };
     const database = {
         collection(name) {
-            if (name === "menu") return { find: () => ({ toArray: async () => [] }) };
+            if (name === "menu") return { find: () => ({ toArray: async () => [christmasBox] }) };
             if (name === "combo_settings") return { findOne: async () => null };
             if (name === "bagel_boxes") {
                 return { find: () => ({ sort: () => ({ toArray: async () => [] }) }) };
@@ -76,7 +84,7 @@ test("combined menu endpoint disables browser and CDN caching", async () => {
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers["Cache-Control"], "no-store");
     assert.equal(response.headers["Netlify-CDN-Cache-Control"], "no-store");
-    assert.deepEqual(JSON.parse(response.body).menu, []);
+    assert.deepEqual(JSON.parse(response.body).menu, [christmasBox]);
 });
 
 test("menu database failures are errors and are not cacheable", async () => {
