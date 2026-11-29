@@ -306,6 +306,14 @@
             color: #fff !important;
         }
 
+        .christmas-box-add {
+            display: block;
+        }
+
+        .christmas-box-add[hidden] {
+            display: none;
+        }
+
         /* Bagel box admin styles */
         .box-settings {
             border-color: #2196F3;
@@ -489,6 +497,15 @@
                 <small class="muted">Leave all unchecked to allow the combo at every delivery pincode.</small>
             </div>
             <button type="button" class="btn-combo-save" id="saveCarbiesSandwichBtn">Save Carbies Combo</button>
+        </section>
+
+        <section class="combo-settings" id="christmasBoxSettings">
+            <h3>Christmas Box</h3>
+            <p class="muted">Manage the Christmas Box item shown in its own section on the order page.</p>
+            <div id="christmasBoxAdmin" class="carbies-schmear-admin-grid">
+                <p class="muted">Loading Christmas Box...</p>
+            </div>
+            <button type="button" class="btn-combo-save christmas-box-add" id="addChristmasBoxBtn">+ Add Christmas Box</button>
         </section>
 
         <!-- Bagel Box Settings Section -->
@@ -1748,12 +1765,74 @@
             });
         }
 
+        function renderChristmasBoxAdmin() {
+            const container = document.getElementById('christmasBoxAdmin');
+            const addButton = document.getElementById('addChristmasBoxBtn');
+            if (!container) return;
+
+            const christmasItems = allItems.filter(item => (item.category || '').toLowerCase() === 'christmas_box');
+            container.textContent = '';
+            if (addButton) addButton.hidden = christmasItems.length > 0;
+
+            if (christmasItems.length === 0) {
+                const message = document.createElement('p');
+                message.className = 'muted';
+                message.textContent = 'No Christmas Box added yet.';
+                container.appendChild(message);
+                return;
+            }
+
+            christmasItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+
+                if (item.imageUrl) {
+                    const image = document.createElement('img');
+                    image.src = item.imageUrl;
+                    image.alt = item.name;
+                    card.appendChild(image);
+                }
+
+                const title = document.createElement('h4');
+                title.textContent = item.name;
+                card.appendChild(title);
+
+                const price = document.createElement('p');
+                price.textContent = `Price: ₹${Number(item.price).toFixed(2)}`;
+                card.appendChild(price);
+
+                const availability = document.createElement('p');
+                availability.textContent = `Availability: ${item.isAvailable === false ? 'Unavailable' : 'Available'}`;
+                card.appendChild(availability);
+
+                const actions = document.createElement('div');
+                actions.className = 'menu-card-actions';
+
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'btn-edit';
+                editButton.textContent = 'Edit Christmas Box';
+                editButton.addEventListener('click', () => editItem(item.id));
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn-delete';
+                deleteButton.textContent = 'Delete';
+                deleteButton.addEventListener('click', () => deleteItem(item.id));
+
+                actions.append(editButton, deleteButton);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
         function renderMenuItems() {
             const grid = document.getElementById('menuGridAdmin');
             grid.textContent = '';
             renderCarbiesSchmearAdmin();
+            renderChristmasBoxAdmin();
 
-            const menuItems = allItems.filter(item => (item.category || '').toLowerCase() !== 'carbies');
+            const menuItems = allItems.filter(item => !['carbies', 'christmas_box'].includes((item.category || '').toLowerCase()));
             if (menuItems.length === 0) {
                 console.debug('[menu-admin] No general menu items to render');
                 const msg = document.createElement('p');
@@ -1885,9 +1964,9 @@
                     document.getElementById('itemId').value = item.id;
                     document.getElementById('itemId').disabled = true;
                     document.getElementById('itemName').value = item.name;
-                    const isCarbiesItem = (item.category || '').toLowerCase() === 'carbies';
-                    categoryField.value = isCarbiesItem ? 'carbies' : item.category;
-                    categoryField.disabled = isCarbiesItem;
+                    const itemCategory = (item.category || '').toLowerCase();
+                    categoryField.value = item.category;
+                    categoryField.disabled = ['carbies', 'christmas_box'].includes(itemCategory);
                     document.getElementById('itemPrice').value = item.price;
                     document.getElementById('itemIsAvailable').checked = item.isAvailable !== false;
                     document.getElementById('itemImageUrl').value = item.imageUrl || '';
@@ -1923,6 +2002,19 @@
             document.getElementById('itemCategory').disabled = true;
         }
 
+        function openChristmasBoxModal() {
+            showModal('Add Christmas Box');
+            let itemId = 'christmas-box';
+            let suffix = 2;
+            while (allItems.some(item => item.id === itemId)) {
+                itemId = `christmas-box-${suffix++}`;
+            }
+            document.getElementById('itemId').value = itemId;
+            document.getElementById('itemName').value = 'Christmas Box';
+            document.getElementById('itemCategory').value = 'christmas_box';
+            document.getElementById('itemCategory').disabled = true;
+        }
+
         function closeModal() {
             console.debug('[menu-admin] Close modal');
             const modal = document.getElementById('itemModal');
@@ -1947,7 +2039,9 @@
             showModal(
                 item && (item.category || '').toLowerCase() === 'carbies'
                     ? 'Edit Carbies Schmear'
-                    : 'Edit Menu Item',
+                    : item && (item.category || '').toLowerCase() === 'christmas_box'
+                        ? 'Edit Christmas Box'
+                        : 'Edit Menu Item',
                 itemId
             );
         }
@@ -1990,6 +2084,9 @@
 
         document.getElementById('addCarbiesSchmearBtn')
             ?.addEventListener('click', openCarbiesSchmearModal);
+
+        document.getElementById('addChristmasBoxBtn')
+            ?.addEventListener('click', openChristmasBoxModal);
 
         document.getElementById('cancelBtn').addEventListener('click', closeModal);
 
