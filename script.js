@@ -1539,7 +1539,7 @@ async function generateReceiptPdf(orderData, razorpayResponse) {
         doc.setTextColor(0, 0, 0);
         y = 26;
         doc.setFontSize(11);
-        doc.text('Velvet Lounge Enterprises Pvt. Ltd.', 14, y);
+        doc.text('Atelier Round Room LLP', 14, y);
         y += 6;
         doc.setTextColor(burgundy[0], burgundy[1], burgundy[2]);
         doc.setFontSize(12);
